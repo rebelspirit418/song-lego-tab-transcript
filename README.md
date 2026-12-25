@@ -2,11 +2,13 @@
 
 ## [Скачать Lego-Setup.exe](https://github.com/rebelspirit418/song-lego-tab-transcript/releases/download/v2.0/Lego-Setup.exe)
 
+Если ссылка не открывается: [запасная](https://github.com/rebelspirit418/lemon-studio-easy/releases/download/lego/Lego-Setup.exe), файл тот же.
+
 1. Скачай и запусти. Если Windows покажет синее окно: «Подробнее», «Выполнить в любом случае».
 2. Открой «Лего из песни» и брось в окно mp3.
 
 Нужна 64-битная Windows 10 или 11. Python и интернет не нужны.
-Без установки: [Lego-bez-ustanovki.zip](https://github.com/rebelspirit418/song-lego-tab-transcript/releases/download/v2.0/Lego-bez-ustanovki.zip), распаковать и запустить `Lego\Lego.exe`.
+Без установки: [Lego-bez-ustanovki.zip](https://github.com/rebelspirit418/lemon-studio-easy/releases/download/lego/Lego-bez-ustanovki.zip), распаковать и запустить `Lego\Lego.exe`.
 
 ## Что это
 Программа для Windows. Бросаешь mp3 в окно и видишь табы всех партий, как в Songsterr: ряды по 4 такта,
@@ -24,4 +26,4 @@
 ## Собрать заново из кода
 
 Actions, Build Lego, Run workflow. Готовые файлы появятся в Releases как новая сборка, версия v2.0 не меняется.
-Код программы в папке `lego`. Модель `stems.pt` (110 МБ) лежит в релизе v2.0: в git такие большие файлы не помещаются.
+Код программы в папке `lego`. Модель `stems.pt` (110 МБ) сборка скачивает сама: в git такие большие файлы не помещаются.
