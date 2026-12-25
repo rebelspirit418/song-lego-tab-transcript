@@ -1,0 +1,7 @@
+Лего из песни. Код: GPL-3.0-or-later, https://github.com/rebelspirit418/song-lego-tab-transcript
+
+stems.pt    Demucs htdemucs_6s, Meta / Alexandre Defossez, MIT
+notes.onnx  Basic Pitch, Spotify, Apache License 2.0
+drums.onnx  ADTOF, Zehren, Alunno, Bientinesi, CC BY-NC-SA 4.0 (только некоммерческое использование),
+            веса через ADTOF-pytorch, переведены в формат ONNX
+PyGuitarPro LGPL-3.0; PyTorch, ONNX Runtime, soundfile, soxr: их лицензии на страницах проектов

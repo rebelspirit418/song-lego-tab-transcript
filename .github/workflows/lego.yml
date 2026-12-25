@@ -1,0 +1,62 @@
+# Builds "Lego iz pesni": mp3 in, every part as text (and drum bricks for Lemon Studio) out.
+name: Build Lego
+on:
+  workflow_dispatch: # Actions, Build Lego, Run workflow
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install demucs numpy onnxruntime soundfile soxr tkinterdnd2 pyguitarpro pyinstaller
+      - name: Get the stem model
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v2.0 -p stems.pt -D lego || python lego/get_model.py
+      - name: Build
+        run: >
+          pyinstaller --noconfirm --onedir --windowed --name Lego --icon lego/lego.ico
+          --collect-all tkinterdnd2 --collect-binaries onnxruntime --collect-all soundfile --collect-all soxr
+          --collect-submodules demucs --exclude-module torchvision --exclude-module matplotlib
+          --add-data "lego/drums.onnx;." --add-data "lego/bands.npz;." --add-data "lego/kit.json;."
+          --add-data "lego/notes.onnx;." --add-data "lego/stems.pt;."
+          lego/app.py
+      - name: Test the program
+        shell: pwsh
+        run: |
+          python lego/test_song.py test.wav
+          $p = Start-Process -Wait -PassThru dist/Lego/Lego.exe -ArgumentList "--test","test.wav","result.txt"
+          Get-Content result.txt.log
+          Get-Content result.txt -Encoding utf8 | Select-Object -First 90
+          Get-Item result.* | Format-Table Name, Length
+          if (-not (Test-Path result.gp5) -or -not (Test-Path result.mid)) { throw "no gp5 or mid" }
+          if ($p.ExitCode -ne 0) { exit 1 }
+          $t = Get-Content result.txt -Raw -Encoding utf8
+          if (-not (Select-String -Path result.txt -Pattern "^A1 .0---0---0---0" -Quiet)) { throw "no bass line" }
+      - name: Make setup
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" lego\Lego.iss
+      - name: Make portable zip
+        run: 7z a -tzip dist/Lego-bez-ustanovki.zip ./dist/Lego ./lego/NOTICES.txt
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: "Лего из песни, сборка ${{ github.run_number }}"
+          prerelease: true
+          target_commitish: ${{ github.sha }}
+          body: "Скачайте Lego-Setup.exe. Бросаете mp3 в окно, получаете все партии текстом: ноты, табы, барабаны. Распознавание барабанов: ADTOF (CC BY-NC-SA 4.0, только некоммерческое использование)."
+          files: |
+            dist/Lego-Setup.exe
+            dist/Lego-bez-ustanovki.zip
